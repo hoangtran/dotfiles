@@ -2,6 +2,10 @@
 # after it has merged ~/.Xresources and before the window manager starts. Not used by startx.
 # Per-machine X settings go here.
 
+# GDM's Xsession merges ~/.Xresources with `xrdb -nocpp`, which ignores its #include
+# of the colour scheme (~/.xcolors); merge it again through cpp.
+[ -r "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+
 case "$(hostname)" in
 dev-pc)
 	# 4K monitor at about 120 dpi; .Xresources' 144 is sized for the Arch machine
