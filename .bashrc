@@ -18,6 +18,8 @@ source /etc/os-release
 if [ "$ID" = "ubuntu" ]; then
 	source /usr/lib/git-core/git-sh-prompt
 	source /etc/bash_completion.d/git-prompt
+	# Arch's /etc/bash.bashrc loads bash-completion; Ubuntu's leaves it to ~/.bashrc
+	[ -r /usr/share/bash-completion/bash_completion ] && source /usr/share/bash-completion/bash_completion
 else
 	source /usr/share/git/git-prompt.sh
 	source /usr/share/bash-completion/completions/git
@@ -394,7 +396,8 @@ PS1='\[\e[0;31m\]┌─ [\h] \e[1;34m\]\w$(__git_ps1 " (%s)")\[\e[1;31m\]\n\[\e[
 ### Starting X {{{
 
 # auto startx if on tty1 and logout if/when X ends
-if [[ $(tty) = /dev/tty1 ]] && ! $_isroot && ! $_isxrunning; then
+# (only where startx exists: on Ubuntu, GDM starts X and there's no xinit)
+if [[ $(tty) = /dev/tty1 ]] && ! $_isroot && ! $_isxrunning && _have startx; then
   startx | tee "$LOGS/X.log"
   logout
 fi

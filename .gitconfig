@@ -54,3 +54,7 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
+# Work repos use the work e-mail, kept out of this public repo: a machine that has them
+# puts `[user] email = ...` in ~/.gitconfig.work (git skips a missing include file)
+[includeIf "gitdir:~/work/"]
+	path = ~/.gitconfig.work
