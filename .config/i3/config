@@ -57,11 +57,13 @@ bindsym $mod+Shift+c kill
 # start dmenu (a program launcher)
 #bindsym $mod+p exec --no-startup-id dmenu_run
 # A more modern dmenu replacement is rofi:
-bindsym $mod+p exec "rofi -modi drun#run -show drun"
+# rofi's dpi per machine: X resource rofi.dpi (dev-pc's ~/.xsessionrc sets 120), else 144 as in config.rasi
+set_from_resource $rofi_dpi rofi.dpi 144
+bindsym $mod+p exec "rofi -dpi $rofi_dpi -modi drun#run -show drun"
 # There also is i3-dmenu-desktop which only displays applications shipping a
 # .desktop file. It is a wrapper around dmenu, so you need that installed.
 # bindcode $mod+40 exec --no-startup-id i3-dmenu-desktop
-bindsym $mod+o exec "rofi -modi windowcd#window -show windowcd"
+bindsym $mod+o exec "rofi -dpi $rofi_dpi -modi windowcd#window -show windowcd"
 
 # change focus
 bindsym $mod+h focus left
