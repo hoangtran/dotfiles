@@ -22,5 +22,9 @@ dev-pc)
 	EOF
 	# amdgpu's "Automatic" picks limited range (16-235) for 4K over HDMI: grey blacks, thin text
 	xrandr --output HDMI-A-0 --set "Broadcast RGB" "Full" 2>/dev/null
+	# Java (Swing/AWT) apps: under i3 there's no GNOME desktop or XSETTINGS daemon for Java to read the
+	# text anti-aliasing from, so it draws jagged text. Same sub-pixel RGB as Xft.rgba above.
+	# (Every java run prints "Picked up _JAVA_OPTIONS: ..." on stderr; that's expected.)
+	export _JAVA_OPTIONS="-Dawt.useSystemAAFontSettings=lcd -Dswing.aatext=true"
 	;;
 esac
