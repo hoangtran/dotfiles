@@ -420,3 +420,10 @@ if [ -f /opt/tools/Xilinx/2025.2/Vivado/settings64.sh ]; then
     source /opt/tools/Xilinx/2025.2/Vivado/settings64.sh
     alias xsdb=/opt/tools/Xilinx/2025.2/Vivado/bin/xsdb
 fi
+
+# OSS CAD Suite: keep its PATH, skip its prompt (urxvt segfaults on the ⦗ ⦘ glyphs under tmux)
+# Usage: cad to turn on, deactivate to turn off
+cad() {
+  source /opt/oss-cad-suite/environment
+  PS1="\[\e[1;35m\](cad)\[\e[0m\] ${_OLD_ENVIRONMENT_PS1}"
+}
