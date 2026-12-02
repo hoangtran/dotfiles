@@ -10,5 +10,9 @@ case "$(hostname)" in
 dev-pc)
 	# 4K monitor at about 120 dpi; .Xresources' 144 is sized for the Arch machine
 	echo 'Xft.dpi: 120' | xrdb -merge
+	# sub-pixel (ClearType-like) text instead of .Xresources' grayscale
+	echo 'Xft.rgba: rgb' | xrdb -merge
+	# amdgpu's "Automatic" picks limited range (16-235) for 4K over HDMI: grey blacks, thin text
+	xrandr --output HDMI-A-0 --set "Broadcast RGB" "Full" 2>/dev/null
 	;;
 esac
