@@ -414,3 +414,9 @@ export CMAKEPP_PATH=/home/hoangtran/src/bingo/cmakepp/cmakepp.cmake
 
 # private env vars (API keys...) live outside the dotfiles repo
 [ -r ~/.secrets ] && . ~/.secrets
+
+# Xilinx Vivado 2025.2, where it's installed (dev-pc): tools on PATH, xsdb from the same version
+if [ -f /opt/tools/Xilinx/2025.2/Vivado/settings64.sh ]; then
+    source /opt/tools/Xilinx/2025.2/Vivado/settings64.sh
+    alias xsdb=/opt/tools/Xilinx/2025.2/Vivado/bin/xsdb
+fi
