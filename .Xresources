@@ -63,6 +63,9 @@ URxvt.iso14755:              false
 URxvt.iso14755_52:           false
 URxvt.keysym.Shift-Control-C: eval:selection_to_clipboard
 URxvt.keysym.Shift-Control-V: eval:paste_clipboard
+! Shift+Enter sends Meta+Enter (ESC CR): a new line in the Claude Code prompt instead of sending it.
+! urxvt otherwise sends a plain CR for Shift+Enter, the same as Enter.
+URxvt.keysym.Shift-Return:    \033\015
 !URxvt.url-select.autocopy: true
 !URxvt.url-select.launcher: /usr/bin/firefox
 !URxvt.url-select.button: 1
