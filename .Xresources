@@ -16,9 +16,12 @@ Xft.lcdfilter: lcddefault
 ! Urxvt
 !URxvt*font: xft:MonacoForPowerline:size=8:antialias=true
 !URxvt*boldFont: xft:MonacoForPowerline:size=8:bold:antialias=true
-URxvt*font: xft:Cascadia Code PL:size=11:antialias=true
-URxvt*boldFont: xft:Cascadia Code PL:size=11:bold:antialias=true
-URxvt.italicFont: xft:Cascadia Code PL:italic:size=11:antialias=true
+! After Cascadia, fonts for the symbols it lacks (the Claude Code status line: ⏵⏸⏺⭘ in
+! Noto Sans Symbols2, ✻✢✗ in DejaVu Sans Mono, ⎿ in Noto Sans Symbols); urxvt itself
+! does not find them and draws boxes. The .xsessionrc on dev-pc sets the same at size 10.
+URxvt*font: xft:Cascadia Code PL:size=11:antialias=true,xft:DejaVu Sans Mono:size=11,xft:Noto Sans Symbols2:size=11,xft:Noto Sans Symbols:size=11
+URxvt*boldFont: xft:Cascadia Code PL:size=11:bold:antialias=true,xft:DejaVu Sans Mono:size=11:bold,xft:Noto Sans Symbols2:size=11,xft:Noto Sans Symbols:size=11
+URxvt.italicFont: xft:Cascadia Code PL:italic:size=11:antialias=true,xft:DejaVu Sans Mono:size=11:oblique,xft:Noto Sans Symbols2:size=11,xft:Noto Sans Symbols:size=11
 
 URxvt*scrollBar:  false
 URxvt*jumpScroll: true
