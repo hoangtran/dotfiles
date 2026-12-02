@@ -1,0 +1,9 @@
+# dev-pc only: appended to ../config.toml by ~/.config/i3/bar-status.sh, so these blocks come last (right of the time).
+# Office Wi-Fi (no Ethernet at the desk): signal, SSID, address. Click for the next format (down/up speeds).
+
+[[block]]
+block = "net"
+device = "^wlp6s0$"
+interval = 5
+format = [" $icon $signal_strength $ssid $ip ", " $icon ^icon_net_down $speed_down.eng(prefix:K) ^icon_net_up $speed_up.eng(prefix:K) "]
+inactive_format = " $icon down "
