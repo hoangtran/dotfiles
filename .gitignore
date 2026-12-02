@@ -1,3 +1,5 @@
 # Installed per machine by vim-plug (plug.vim and the plugins it downloads)
 .vim/autoload/
 .vim/plugged/
+# vim netrw directory history
+.vim/.netrwhist
