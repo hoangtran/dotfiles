@@ -213,12 +213,14 @@ set $darkgray #1d2021
 
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
+# Bar font: X resource i3wm.bar_font if set (per machine, e.g. dev-pc's ~/.xsessionrc), else this default
+set_from_resource $bar_font i3wm.bar_font pango:Fira Sans, FontAwesome 11
 bar {
 	position top
 #       status_command i3status
 	# i3status-rs where it's packaged (Arch); plain i3status otherwise (Ubuntu 24.04 has no i3status-rust)
 	status_command sh -c 'command -v i3status-rs >/dev/null && exec i3status-rs ~/.config/i3status-rust/config.toml || exec i3status'
-	font pango:Fira Sans, FontAwesome 11
+	font $bar_font
 	workspace_buttons yes
 	colors {
 		# bar background color

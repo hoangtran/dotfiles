@@ -17,6 +17,7 @@ dev-pc)
 	URxvt*font: xft:Cascadia Code PL:size=10:antialias=true
 	URxvt*boldFont: xft:Cascadia Code PL:size=10:bold:antialias=true
 	URxvt.italicFont: xft:Cascadia Code PL:italic:size=10:antialias=true
+	i3wm.bar_font: pango:Fira Sans, FontAwesome 10
 	EOF
 	# amdgpu's "Automatic" picks limited range (16-235) for 4K over HDMI: grey blacks, thin text
 	xrandr --output HDMI-A-0 --set "Broadcast RGB" "Full" 2>/dev/null
