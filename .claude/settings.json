@@ -39,6 +39,10 @@
   "autoMode": {
     "soft_deny": [
       "$defaults",
+      "Bash(apt purge*)",
+      "Bash(apt remove*)",
+      "Bash(apt-get purge*)",
+      "Bash(apt-get remove*)",
       "Bash(pacman -R*)",
       "Bash(vcsh * rm*)"
     ]
