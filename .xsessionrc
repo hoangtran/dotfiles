@@ -6,14 +6,14 @@
 # of the colour scheme (~/.xcolors) and its #define of the urxvt font size; merge it again
 # through cpp, with this machine's size (URXVT_SIZE, 11 in .Xresources when not given).
 case "$(hostname)" in
-dev-pc) urxvt_size=10 ;; # one size smaller than the Arch machine
+dev-pc|workstation) urxvt_size=10 ;; # one size smaller than the Arch machine
 esac
 [ -r "$HOME/.Xresources" ] && xrdb -merge ${urxvt_size:+-DURXVT_SIZE=$urxvt_size} "$HOME/.Xresources"
 unset urxvt_size
 
 case "$(hostname)" in
-dev-pc)
-	# 4K monitor at about 120 dpi; .Xresources' 144 is sized for the Arch machine
+dev-pc|workstation)
+	# 4K monitor at about 120 dpi (the same Samsung ViewFinity S8 37" on both); .Xresources' 144 is sized for the Arch machine
 	echo 'Xft.dpi: 120' | xrdb -merge
 	# sub-pixel (ClearType-like) text instead of .Xresources' grayscale
 	echo 'Xft.rgba: rgb' | xrdb -merge
