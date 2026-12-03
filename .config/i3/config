@@ -130,6 +130,12 @@ set $ws8 "8"
 set $ws9 "9"
 set $ws10 "10"
 
+# auto-place apps on their workspaces
+assign [class="(?i)firefox"] number $ws2
+for_window [class="(?i)firefox"] focus
+# Teams (teams-for-linux / Microsoft Teams) and Outlook (desktop wrapper, e.g. prospect-mail)
+assign [class="(?i)teams|outlook|prospect-mail"] number $ws3
+
 # switch to workspace
 bindsym $mod+1 workspace number $ws1
 bindsym $mod+2 workspace number $ws2
