@@ -1,16 +1,4 @@
 {
-  "enabledPlugins": {
-    "clangd-lsp@claude-plugins-official": true
-  },
-  "tui": "fullscreen",
-  "theme": "auto",
-  "autoMode": {
-    "soft_deny": [
-      "$defaults",
-      "Bash(pacman -R*)",
-      "Bash(vcsh * rm*)"
-    ]
-  },
   "hooks": {
     "Notification": [
       {
@@ -41,6 +29,18 @@
           }
         ]
       }
+    ]
+  },
+  "enabledPlugins": {
+    "clangd-lsp@claude-plugins-official": true
+  },
+  "tui": "fullscreen",
+  "theme": "dark-ansi",
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(pacman -R*)",
+      "Bash(vcsh * rm*)"
     ]
   }
 }
