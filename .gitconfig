@@ -58,3 +58,6 @@
 # puts `[user] email = ...` in ~/.gitconfig.work (git skips a missing include file)
 [includeIf "gitdir:~/work/"]
 	path = ~/.gitconfig.work
+# Repos under ~/enid take their e-mail from ~/.gitconfig.enid, also kept out of this repo.
+[includeIf "gitdir:~/enid/"]
+	path = ~/.gitconfig.enid
