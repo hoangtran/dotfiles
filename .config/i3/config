@@ -208,9 +208,10 @@ bindsym $mod+Shift+plus move scratchpad
 # Show the first scratchpad window
 bindsym $mod+plus scratchpad show
 
-# i3-scrot where it exists (Arch), flameshot otherwise (Ubuntu has no i3-scrot)
+# i3-scrot where it exists (Arch), flameshot otherwise (Ubuntu has no i3-scrot).
+# Shift+Print with flameshot: the region goes to ~/Pictures and the clipboard.
 bindsym --release Print exec --no-startup-id sh -c 'command -v i3-scrot >/dev/null && exec i3-scrot || exec flameshot full --clipboard'
-bindsym --release Shift+Print exec --no-startup-id sh -c 'command -v i3-scrot >/dev/null && exec i3-scrot -s || exec flameshot gui'
+bindsym --release Shift+Print exec --no-startup-id sh -c 'command -v i3-scrot >/dev/null && exec i3-scrot -s || { mkdir -p ~/Pictures; exec flameshot gui --path ~/Pictures --clipboard; }'
 
 #Theme
 
