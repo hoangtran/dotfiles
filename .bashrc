@@ -118,12 +118,6 @@ _add_to_path "$HOME/.cargo/bin"
 # custom log directory
 [[ -d "$HOME/.logs" ]] && export LOGS="$HOME/.logs" || export LOGS='/tmp'
 
-# screen tricks
-if [[ -d "$HOME/.screen/configs" ]]; then
-  export SCREEN_CONF_DIR="$HOME/.screen/configs"
-  export SCREEN_CONF='main'
-fi
-
 # }}}
 
 # modified commands
@@ -191,19 +185,6 @@ alias g='git'
 
 # gerrit commands
 alias gerrit='ssh gitgerrit-01 gerrit'
-
-# only if we have a screen_conf
-if [[ -d "$SCREEN_CONF_DIR" ]]; then
-  alias main='SCREEN_CONF=main screen -S main -D -R main'
-  alias clean='SCREEN_CONF=clean screen -S clean -D -R clean'
-
-  if _have rtorrent; then
-    alias rtorrent='SCREEN_CONF=rtorrent screen -S rtorrent -R -D rtorrent'
-    alias gtorrent='SCREEN_CONF=gtorrent screen -S gtorrent -R -D gtorrent'
-  fi
-
-  _have irssi && alias irssi='SCREEN_CONF=irssi screen -S irssi -R -D irssi'
-fi
 
 # equery
 alias eqf='equery f'
