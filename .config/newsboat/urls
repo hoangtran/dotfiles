@@ -1,0 +1,19 @@
+# Newsboat feeds. Tags after the URL group them (press t in newsboat).
+# A "~Name" tag sets the title shown in the feed list.
+
+# General tech
+https://hnrss.org/best                                     general "~Hacker News (best)"
+https://lobste.rs/rss                                      general "~Lobsters"
+
+# Linux, kernel, embedded
+https://lwn.net/headlines/rss                              linux   "~LWN.net"
+https://www.phoronix.com/rss.php                           linux   "~Phoronix"
+https://www.cnx-software.com/feed/                         embedded "~CNX Software"
+https://github.com/openwrt/openwrt/tags.atom               embedded "~OpenWrt releases"
+
+# AI tooling
+https://simonwillison.net/atom/everything/                 ai      "~Simon Willison"
+https://github.com/anthropics/claude-code/releases.atom    ai      "~Claude Code releases"
+
+# Arch: news that needs manual action on upgrades
+https://archlinux.org/feeds/news/                          arch    "~Arch Linux news"
