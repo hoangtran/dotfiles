@@ -135,6 +135,9 @@ assign [class="(?i)firefox"] number $ws2
 for_window [class="(?i)firefox"] focus
 # Teams (teams-for-linux / Microsoft Teams) and Outlook (desktop wrapper, e.g. prospect-mail)
 assign [class="(?i)teams|outlook|prospect-mail"] number $ws3
+# Outlook on the web in its own Edge window (microsoft-edge --app=https://outlook.office.com/mail/):
+# its class is Microsoft-edge, so match the instance Edge gives --app windows
+assign [instance="^outlook\.office\.com__mail$"] number $ws3
 
 # switch to workspace
 bindsym $mod+1 workspace number $ws1

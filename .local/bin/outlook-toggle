@@ -1,0 +1,17 @@
+#!/bin/sh
+# outlook-toggle - go to Outlook, or back where you were ($mod+Shift+m, bound in the i3 hosts/<hostname>.conf).
+# Outlook is Outlook on the web in its own Edge window (microsoft-edge --app=...), instance
+# "outlook.office.com__mail"; i3 assigns it to workspace 3. Outlook focused: jump back to the previous
+# workspace. Outlook open elsewhere: focus it. Not open: start it.
+inst='outlook.office.com__mail'
+focused=$(i3-msg -t get_tree | python3 -c '
+import json, sys
+def walk(n):
+    if n.get("focused"):
+        print((n.get("window_properties") or {}).get("instance", ""))
+    for c in n.get("nodes", []) + n.get("floating_nodes", []):
+        walk(c)
+walk(json.load(sys.stdin))')
+[ "$focused" = "$inst" ] && exec i3-msg -q 'workspace back_and_forth'
+i3-msg -t get_tree | grep -q "\"instance\":\"$inst\"" && exec i3-msg -q "[instance=\"^$inst\$\"] focus"
+exec /usr/bin/microsoft-edge --profile-directory=Default --app=https://outlook.office.com/mail/ >/dev/null 2>&1
