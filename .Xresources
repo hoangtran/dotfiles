@@ -57,7 +57,8 @@ URxvt*urgentOnBell:    true
 URxvt*secondaryScroll: true
 
 URxvt.perl-lib: /usr/lib/urxvt/perl
-URxvt.perl-ext-common:  default,keyboard-select,matcher,selection-to-clipboard
+! osc52-copy (~/.urxvt/ext): OSC 52 copies from tmux/ssh go to PRIMARY+CLIPBOARD (no read-back)
+URxvt.perl-ext-common:  default,keyboard-select,matcher,selection-to-clipboard,osc52-copy
 !URxvt.perl-ext-common:  default,keyboard-select,url-select,clipboard
 URxvt.keysym.M-Escape:  perl:keyboard-select:activate
 URxvt.keysym.M-s:       perl:keyboard-select:search

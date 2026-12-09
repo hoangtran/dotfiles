@@ -1,0 +1,30 @@
+#! perl
+#
+# osc52-copy - copy-only OSC 52 for urxvt.
+#
+# "ESC ] 52 ; <Pc> ; <base64> BEL" puts the text in both PRIMARY and
+# CLIPBOARD, like ~/bin/xcopy, whatever <Pc> says. This lets tmux and ssh
+# sessions copy to the local X clipboard.
+#
+# Deliberately not supported (unlike the bundled osc-xterm-clipboard):
+#   - "?" queries: a program writing to the terminal must not be able to
+#     read the clipboard back;
+#   - the "x" flag, which ran xdg-open on the decoded text.
+
+use MIME::Base64 ();
+use Encode ();
+
+sub on_osc_seq {
+   my ($self, $op, $args) = @_;
+   return () unless $op == 52;
+
+   my (undef, $data) = split /;/, $args, 2;
+   return 1 if !defined $data or $data eq '?' or $data eq '';
+
+   my $text = Encode::decode('UTF-8', MIME::Base64::decode_base64($data));
+   for my $clipboard (0, 1) {          # 0 = PRIMARY, 1 = CLIPBOARD
+      $self->selection($text, $clipboard);
+      $self->selection_grab(urxvt::CurrentTime, $clipboard);
+   }
+   1
+}
