@@ -1,11 +1,31 @@
 # .zshrc: started from scratch, features added one at a time.
 # bash stays the login shell and .bashrc is separate: type "zsh" to enter, "exit" to go back.
 
+# Environment, also when zsh isn't started from bash
+typeset -U path                               # no duplicates in PATH
+path+=(~/bin(N-/) ~/.local/bin(N-/) ~/.cargo/bin(N-/))
+export EDITOR=vim PAGER=less BROWSER=firefox
+export LESS=-R
+export LESS_TERMCAP_mb=$'\e[01;31m' LESS_TERMCAP_md=$'\e[01;38;5;74m' LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[38;5;246m' LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[04;38;5;146m' LESS_TERMCAP_ue=$'\e[0m'
+
+# Habits from bash
+setopt NO_CLOBBER APPEND_CREATE               # > won't overwrite a file, >| does; >> may create one
+setopt IGNORE_EOF                             # Ctrl+D doesn't close the shell
+setopt AUTO_CD                                # a folder's name alone goes there
+setopt INTERACTIVE_COMMENTS                   # allow # comments in pasted commands
+setopt NO_FLOW_CONTROL                        # Ctrl+S doesn't freeze the terminal
+[[ -t 0 ]] && stty -ixon
+
 # History, in its own file so bash's is left alone
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
 setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE INC_APPEND_HISTORY
+setopt EXTENDED_HISTORY                       # with times: "history -i" shows them
+# not worth keeping: Up still finds them until the next command, but they aren't saved
+zshaddhistory() { [[ ${1%%$'\n'} != (pwd|exit|clear|(fg|bg|history)*) ]] || return 2 }
 
 # Vi mode, whatever EDITOR says; Esc takes effect after 0.1 s instead of 0.4 s
 bindkey -v
@@ -26,6 +46,7 @@ fi
 # Tab completion
 autoload -Uz compinit && compinit
 (( $+functions[zinit] )) && zinit cdreplay -q
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'   # upper or lower case both match
 
 # Prompt: Starship (~/.config/starship.toml). Without it: (zsh) directory, then a red % after a failure
 if (( $+commands[starship] )); then
@@ -69,6 +90,20 @@ fi
 if [[ -x $commands[bat] ]]; then
   FZF_CTRL_T_OPTS="--preview 'if [ -d {} ]; then ls -F --color=always {}; else bat --style=numbers --color=always --line-range=:200 {}; fi'"
 fi
+
+# Ctrl+D on an empty line: a hint, instead of asking to list every command; else list the matches
+ctrl-d-hint() { if [[ -z $BUFFER ]]; then zle -M "use 'exit' to leave the shell"; else zle list-choices; fi }
+zle -N ctrl-d-hint
+bindkey -M viins '^D' ctrl-d-hint
+bindkey -M vicmd '^D' ctrl-d-hint
+
+# Up/Down: only history lines that start with what's typed ("git" + Up); after zsh-vi-mode.
+# While typing only: after Esc they step through all of history
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey -M viins '^[[A' up-line-or-beginning-search   '^[OA' up-line-or-beginning-search
+bindkey -M viins '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
 
 # fzf-tab: choose Tab completions in fzf; after compinit, before the two plugins below
 if (( $+functions[zinit] && $+commands[fzf] )); then
