@@ -321,6 +321,7 @@ if _have less; then
 
   # these look terrible on a mac or in console
   if $_islinux && [[ "$TERM" != 'linux' ]]; then
+    export MANROFFOPT=-c                      # else newer groff sends its own codes and less ignores these
     export LESS_TERMCAP_mb=$'\E[01;31m'       # begin blinking
     export LESS_TERMCAP_md=$'\E[01;38;5;74m'  # begin bold
     export LESS_TERMCAP_me=$'\E[0m'           # end mode
