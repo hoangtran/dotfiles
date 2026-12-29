@@ -99,6 +99,35 @@ fi
 
 
 ##############################################################################
+# DONE MESSAGE: a desktop message when a long command ends (~/bin/tmux-done)
+##############################################################################
+
+# Invisible marks tell tmux where a command starts (C) and ends (D, exit code).
+# Also over ssh, where TERM is still tmux's: the tmux on your side then sees them.
+if [[ $TERM == tmux* ]]; then
+  zmodload zsh/datetime
+  autoload -Uz add-zsh-hook
+
+  _done_start() {
+    _done_cmd=$1 _done_t0=$EPOCHSECONDS
+    print -n '\e]133;C\a'
+  }
+  _done_end() {
+    local code=$?
+    [[ -n $_done_t0 ]] || return   # Enter on an empty line
+    # tmux doesn't know the command's text, so leave it there, for long ones only
+    if [[ -n $TMUX_PANE ]] && (( EPOCHSECONDS - _done_t0 >= 9 )); then
+      command tmux set-option -p -t $TMUX_PANE -- @cmd "${${${_done_cmd# }%%$'\n'*}[1,80]}" 2>/dev/null
+    fi
+    unset _done_t0 _done_cmd
+    print -n "\e]133;D;$code\a"
+  }
+  add-zsh-hook preexec _done_start
+  add-zsh-hook precmd _done_end
+fi
+
+
+##############################################################################
 # VI MODE
 ##############################################################################
 
@@ -129,13 +158,17 @@ autoload -Uz compinit && compinit
 # Upper or lower case both match
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
+# Files and folders in the lists get the colours ls gives them
+[[ -z $LS_COLORS ]] && (( $+commands[dircolors] )) && eval "$(dircolors -b)"
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
 # fzf-tab: choose completions in fzf; must come after compinit.
 # Ctrl+A marks several (Ctrl+Space is tmux's prefix).
 if (( $+functions[zinit] && $+commands[fzf] )); then
   zinit light Aloxaf/fzf-tab
   zstyle ':completion:*' menu no
   zstyle ':fzf-tab:*' fzf-bindings 'ctrl-a:toggle'
-  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -F --color=always $realpath'
+  zstyle ':fzf-tab:complete:(cd|z|__zoxide_z):*' fzf-preview 'ls -F --color=always $realpath'
 fi
 
 
@@ -282,6 +315,7 @@ alias back='cd -'
 
 # Short names and defaults
 alias g='git'
+alias lg='lazygit'
 alias vi='vim'
 alias df='df -h'
 alias grep='grep --color=auto'

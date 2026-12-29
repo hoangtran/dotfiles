@@ -1,0 +1,37 @@
+#!/bin/sh
+#
+# tmux-done PANE SECONDS EXIT_CODE - desktop message "command finished", unless
+# the user is looking at it.
+#
+# Run by tmux's pane-command-finished hook (.tmux.conf, tmux 3.8 or newer). The
+# shell marks where a command starts and ends (.zshrc, DONE MESSAGE), and leaves
+# its text in the pane option @cmd.
+#
+
+pane=$1 secs=$2 code=$3
+
+[ "${secs:-0}" -ge 10 ] 2>/dev/null || exit 0
+
+cmd=$(tmux show-options -pqv -t "$pane" @cmd)
+tmux set-option -pu -t "$pane" @cmd
+
+# In front of the user: a terminal with the keyboard focus shows this window
+win=$(tmux display-message -p -t "$pane" '#{window_id}')
+tmux list-clients -F '#{window_id},#{client_flags},' | grep -q "^$win,.*,focused," && exit 0
+
+if [ "$secs" -ge 3600 ]; then took="$((secs / 3600)) h $((secs % 3600 / 60)) min"
+elif [ "$secs" -ge 60 ]; then took="$((secs / 60)) min $((secs % 60)) s"
+else took="$secs s"
+fi
+
+if [ "${code:-0}" -eq 0 ]; then what=Done urgency=normal
+else what="Failed (exit code $code)" urgency=critical
+fi
+
+# The body is markup, so names in it need escaping
+where=$(tmux display-message -p -t "$pane" '#{session_name}:#{window_index} #{window_name}' |
+	sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+
+# No desktop (e.g. over ssh): nothing to show
+notify-send -a tmux -u "$urgency" -- "$what: ${cmd:-command}" "$took, in $where" 2>/dev/null
+exit 0
