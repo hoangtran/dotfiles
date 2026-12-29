@@ -7,6 +7,10 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE INC_APPEND_HISTORY
 
+# Vi mode, whatever EDITOR says; Esc takes effect after 0.1 s instead of 0.4 s
+bindkey -v
+KEYTIMEOUT=10
+
 # Plugins: zinit (like vim-plug). It installs itself, then the plugins, on the first start.
 # Update: "zinit self-update" and "zinit update --all"; "zinit list" shows what's loaded.
 ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
@@ -42,6 +46,13 @@ fi
 
 # --- add new features below, one at a time ---
 
+# zsh-vi-mode: more of Vim (ci", cs"', visual mode, vv edits the line in vim), cursor shape shows the mode.
+# "sourcing": set its keys up now, not at the first prompt, or it would undo the fzf keys below
+if (( $+functions[zinit] )); then
+  ZVM_INIT_MODE=sourcing
+  zinit light jeffreytse/zsh-vi-mode
+fi
+
 # fzf keys (apt package): Ctrl+R history, Ctrl+T files, Alt+C cd
 [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
 
@@ -63,6 +74,7 @@ fi
 if (( $+functions[zinit] && $+commands[fzf] )); then
   zinit light Aloxaf/fzf-tab
   zstyle ':completion:*' menu no              # let fzf-tab show the matches, not zsh's menu
+  zstyle ':fzf-tab:*' fzf-bindings 'ctrl-a:toggle'   # mark several; ctrl-space is tmux's prefix
   zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -F --color=always $realpath'
 fi
 
