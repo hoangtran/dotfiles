@@ -41,12 +41,47 @@ fi
 # fzf keys (apt package): Ctrl+R history, Ctrl+T files, Alt+C cd
 [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
 
+# Ctrl+T: list with fd, preview with bat. Ignored files are shown too (~/work's .gitignore hides
+# every project repo), but not the build folders, which hold millions of files.
+# (-x: on Ubuntu fd and bat are links to fdfind and batcat, dead until those are installed)
+if [[ -x $commands[fd] ]]; then
+  FZF_CTRL_T_COMMAND='fd --hidden --no-ignore'
+  for _d in .git build tmp downloads sstate-cache build_dir staging_dir dl .venv node_modules; do
+    FZF_CTRL_T_COMMAND+=" --exclude $_d"
+  done
+  unset _d
+fi
+if [[ -x $commands[bat] ]]; then
+  FZF_CTRL_T_OPTS="--preview 'if [ -d {} ]; then ls -F --color=always {}; else bat --style=numbers --color=always --line-range=:200 {}; fi'"
+fi
+
 # fzf-tab: choose Tab completions in fzf; after compinit, before the two plugins below
 if (( $+functions[zinit] && $+commands[fzf] )); then
   zinit light Aloxaf/fzf-tab
   zstyle ':completion:*' menu no              # let fzf-tab show the matches, not zsh's menu
   zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -F --color=always $realpath'
 fi
+
+# zoxide: "z part-of-name" jumps to a folder you've been in, "zi" chooses from a list in fzf
+# (zinit also has a "zi" alias; zoxide takes it over, so type "zinit" in full)
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+
+# Aliases from .bashrc: only the ones in use, add more when missed
+alias ls='ls -F --color=auto'
+alias ll='ls -l'
+alias la='ll -A'
+alias grep='grep --color=auto'
+alias df='df -h'
+alias cp='cp -i'
+alias mv='mv -i'
+alias rm='rm -i'
+alias sudo='sudo '                            # so aliases also work after sudo
+alias back='cd -'
+alias ..='cd ..'
+alias g='git'
+alias vi='vim'
+# Pulsar GUI running on dev-pc, its window shown here (X forwarding)
+alias pulsar-dev="ssh -Y -C dev-pc 'cd ~/work/pulsar_py && .venv/bin/python src/orion_functest_gui.py'"
 
 # --- keep these two last, syntax highlighting at the very end ---
 if (( $+functions[zinit] )); then
