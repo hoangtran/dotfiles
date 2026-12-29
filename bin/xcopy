@@ -7,6 +7,17 @@
 # provider).  Without an X display it just swallows the input.
 #
 
+# A tmux session takes DISPLAY from the client that attached last, and an
+# ssh client without X forwarding clears it. Fall back to the local X server.
+if [ -z "$DISPLAY" ] && [ -S /tmp/.X11-unix/X0 ]; then
+	DISPLAY=:0; export DISPLAY
+	if [ -z "$XAUTHORITY" ]; then
+		for f in "/run/user/$(id -u)/gdm/Xauthority" "$HOME/.Xauthority"; do
+			[ -r "$f" ] && { XAUTHORITY=$f; export XAUTHORITY; break; }
+		done
+	fi
+fi
+
 [ -n "$DISPLAY" ] || { cat >/dev/null; exit 0; }
 
 tmp=$(mktemp "${TMPDIR:-/tmp}/xcopy.XXXXXX") || exit 1
