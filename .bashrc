@@ -167,7 +167,7 @@ alias cd..='cd ..'
 alias ..='cd ..'
 
 # ls
-alias ls='ls -F --color=always'
+alias ls='ls -F --color=auto'
 alias lnc='ls -hF --color=never'
 alias lr='ls -R'                    # recursive ls
 alias ll='ls -l'
@@ -187,31 +187,31 @@ alias g='git'
 
 ### Bash functions {{{
 
+# unpack archives, each into its own new folder: "extract sdk.zip" makes sdk/ here.
+# A single compressed file (log.gz) is unpacked next to the original, which is kept.
 extract() {
-  local e=0 i c
-  for i; do
-    if [[ -r $i ]]; then
-        c=''
-        case $i in
-          *.t@(gz|lz|xz|b@(2|z?(2))|a@(z|r?(.@(Z|bz?(2)|gz|lz|lzma|xz|zst)))))
-                 c='bsdtar xvf' ;;
-          *.7z)  c='7z x'       ;;
-          *.Z)   c='uncompress' ;;
-          *.bz2) c='bunzip2'    ;;
-          *.exe) c='cabextract' ;;
-          *.gz)  c='gunzip'     ;;
-          *.rar) c='unrar x'    ;;
-          *.xz)  c='unxz'       ;;
-          *.zip) c='unzip'      ;;
-	  *.zst) c='unzstd'     ;;
-          *)     echo "$0: cannot extract \`$i': Unrecognized file extension" >&2; e=1 ;;
-        esac
-        [[ $c ]] && command $c "$i"
+  local f name dir rc=0
+  for f in "$@"; do
+    [ -f "$f" ] && [ -r "$f" ] || { echo "extract: $f: not a readable file" >&2; rc=1; continue; }
+    name=${f##*/}
+    case $name in
+      *.tar.*) ;;
+      *.gz|*.Z) gzip -dkv -- "$f" || rc=1; continue ;;
+      *.xz)     xz -dkv -- "$f" || rc=1; continue ;;
+      *.bz2)    bzip2 -dkv -- "$f" || rc=1; continue ;;
+      *.zst)    zstd -dk -- "$f" || rc=1; continue ;;
+    esac
+    dir=${name%.*}; dir=${dir%.tar}
+    [ -n "$dir" ] && [ "$dir" != "$name" ] || dir=$name.extracted
+    command mkdir -- "$dir" || { rc=1; continue; }
+    if bsdtar -xf "$f" -C "./$dir"; then
+      echo "$f -> $dir/"
     else
-        echo "$0: cannot extract \`$i': File is unreadable" >&2; e=2
+      echo "extract: $f: failed" >&2; rc=1
+      command rmdir -- "$dir" 2>/dev/null   # only if nothing came out
     fi
   done
-  return $e
+  return $rc
 }
 
 # auto send an attachment from CLI 
