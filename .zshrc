@@ -1,5 +1,5 @@
 # .zshrc: started from scratch, features added one at a time.
-# bash stays the login shell and .bashrc is separate: type "zsh" to enter, "exit" to go back.
+# bash still works, with its own .bashrc: type "bash" for it; "chsh -s /bin/bash" goes back for good.
 
 # Environment, also when zsh isn't started from bash
 typeset -U path                               # no duplicates in PATH
