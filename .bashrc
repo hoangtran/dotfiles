@@ -394,6 +394,9 @@ alias icmakepp='cmake -P /home/hoangtran/src/bingo/cmakepp/cmakepp.cmake icmake'
 alias cmakepp='cmake -P /home/hoangtran/src/bingo/cmakepp/cmakepp.cmake'
 alias pkg='cmake -P /home/hoangtran/src/bingo/cmakepp/cmakepp.cmake cmakepp_project_cli'
 alias cml='cmake -P /home/hoangtran/src/bingo/cmakepp/cmakepp.cmake cmakelists_cli'
+
+# Pulsar GUI running on dev-pc, its window shown here (X forwarding)
+alias pulsar-dev="ssh -Y -C dev-pc 'cd ~/work/pulsar_py && .venv/bin/python src/orion_functest_gui.py'"
 export CMAKEPP_PATH=/home/hoangtran/src/bingo/cmakepp/cmakepp.cmake
 [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 
@@ -412,3 +415,15 @@ cad() {
   source /opt/oss-cad-suite/environment
   PS1="\[\e[1;35m\](cad)\[\e[0m\] ${_OLD_ENVIRONMENT_PS1}"
 }
+
+# Claude Code: company account under ~/work, personal account elsewhere.
+# Each account has its own config dir (login, settings, history); CLAUDE_CONFIG_DIR picks it.
+# Only where ~/.claude-personal exists (the home workstation); other machines keep ~/.claude.
+if [ -d "$HOME/.claude-personal" ]; then
+  claude() {
+    case "$PWD/" in
+      "$HOME/work/"*) CLAUDE_CONFIG_DIR="$HOME/.claude" command claude "$@" ;;
+      *)              CLAUDE_CONFIG_DIR="$HOME/.claude-personal" command claude "$@" ;;
+    esac
+  }
+fi
