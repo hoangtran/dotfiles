@@ -50,9 +50,6 @@ export EDITOR=vim
 export TERMINAL=urxvtc
 export BUILDROOT_DL_DIR=/hq/pkgs
 export BR2_DL_DIR=/hq/pkgs
-#export LEGO_DOWNLOAD_DIR=/hq/pkgs
-#export LEGO_TOOLCHAIN_BASE=/opt/gws
-#export LEGO_DONT_BUILD_TOOLCHAIN=1
 export NO_LICENSE_BUNDLE=1
 export LESS='-R'
 export TFTPDIR=/nfsroot
@@ -253,16 +250,6 @@ my_ip()
     echo $MY_IP
 }
  
-function parse_git_dirty {
-    echo -n $(git status 2>/dev/null | awk -v out=$1 -v std="dirty" '{ if ($0=="# Changes to be committed:") std = "uncommited"; last=$0 } END{ if(last!="" && last!="nothing to commit (working directory clean)") { if(out!="") print out; else print std } }')
-}
-function parse_git_branch {
-    echo -n $(git branch --no-color 2>/dev/null | awk -v out=$1 '/^*/ { if(out=="") print $2; else print out}')
-}
-function parse_git_remote {
-    echo -n $(git status 2>/dev/null | awk -v out=$1 '/# Your branch is / { if(out=="") print $5; else print out }')
-}
-
 # get current host related info
 ii()   
 {
@@ -274,43 +261,6 @@ ii()
     echo -e "\n${RED}Memory stats :$NC " ; free
     echo -e "\n${RED}Local IP Address :$NC" ; echo ${MY_IP:-"Not connected"}
     echo
-}
-
-do_gwr()
-{
-    cd ~/gws/lego/
-    source lego.env
-}
-
-do_ppc()
-{
-    export ARCH=powerpc
-    export CROSS_COMPILE=powerpc-greenwave-linux-gnu-
-    export GWRTOOLCHAIN=$LEGO_TOOLCHAIN_BASE/ppc405_gcc462
-    _add_to_path "$GWRTOOLCHAIN/bin"
-}
-
-do_arm()
-{
-    export ARCH=arm
-    export CROSS_COMPILE=arm-greenwave-linux-gnueabihf-
-    export GWRTOOLCHAIN=$LEGO_TOOLCHAIN_BASE/arm-cortex-a9_linaro-gcc49
-    _add_to_path "$GWRTOOLCHAIN/bin" $HOME/src/buildroot/output/host/usr/bin
-}
-
-do_mips()
-{
-    export ARCH=mips
-    export CROSS_COMPILE=mips-greenwave-linux-gnu-
-    export GWRTOOLCHAIN=$LEGO_TOOLCHAIN_BASE/mips-1074k_linaro-gcc47
-    _add_to_path "$GWRTOOLCHAIN/bin"
-}
-
-do_arc()
-{
-    export ARCH=arc
-    export CROSS_COMPILE=arc-linux-uclibc-
-    _add_to_path "/usr/local/ARC/gcc/bin"
 }
 
 # }}}
@@ -331,14 +281,6 @@ if _have less; then
     export LESS_TERMCAP_us=$'\E[04;38;5;146m' # begin underline
   fi
 fi
-
-#export LESS_TERMCAP_mb=$(printf "\e[1;37m")
-#export LESS_TERMCAP_md=$(printf "\e[1;37m")
-#export LESS_TERMCAP_me=$(printf "\e[0m")
-#export LESS_TERMCAP_se=$(printf "\e[0m")
-#export LESS_TERMCAP_so=$(printf "\e[1;47;30m")
-#export LESS_TERMCAP_ue=$(printf "\e[0m")
-#export LESS_TERMCAP_us=$(printf "\e[0;36m")
 
 function env() {
   exec /usr/bin/env "$@" | grep -v ^LESS_TERMCAP_
