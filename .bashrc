@@ -37,6 +37,9 @@ set -o noclobber        # Warn of over write on redirects
 set -o ignoreeof        # Ignore eof
 set -o vi               # vi-like behavior for bash
 
+# fzf (apt package): Ctrl+R history, Ctrl+T files, Alt+C cd. After "set -o vi"
+[ -r /usr/share/doc/fzf/examples/key-bindings.bash ] && source /usr/share/doc/fzf/examples/key-bindings.bash
+
 shopt -s extglob
 
 # disable flow control
