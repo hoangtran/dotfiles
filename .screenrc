@@ -1,7 +1,7 @@
 # ~/.screenrc
 #
 # Used only for the UART console (the enid-uart session); tmux does the rest.
-# tmux owns C-a, so screen uses C-] (C-] a sends a literal C-]).
+# tmux had C-a (now C-Space), so screen uses C-] (C-] a sends a literal C-]).
 
 escape ^]a
 

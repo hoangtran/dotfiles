@@ -137,9 +137,8 @@ nnoremap <Down> gj
 nnoremap Q gq       "Never Ex mode
 nnoremap gQ Q   "If you want Ex mode again
 
-"Map space to / (search) and c-space to ? (backwards search)
+"Map space to / (search)
 nnoremap <space> /
-nnoremap <c-space> ?
 nnoremap <silent> <leader><cr> :noh<cr>
 
 " highlight last inserted text
