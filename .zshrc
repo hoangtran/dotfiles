@@ -23,8 +23,12 @@ fi
 autoload -Uz compinit && compinit
 (( $+functions[zinit] )) && zinit cdreplay -q
 
-# Prompt: (zsh) directory, then a red % after a failed command
-PROMPT='%F{magenta}(zsh)%f %F{blue}%~%f %(?.%#.%F{red}%#%f) '
+# Prompt: Starship (~/.config/starship.toml). Without it: (zsh) directory, then a red % after a failure
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+else
+  PROMPT='%F{magenta}(zsh)%f %F{blue}%~%f %(?.%#.%F{red}%#%f) '
+fi
 
 # Claude Code: company account under ~/work, personal account elsewhere (same as .bashrc)
 if [[ -d $HOME/.claude-personal ]]; then

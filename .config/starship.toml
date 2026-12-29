@@ -1,0 +1,46 @@
+# Starship prompt, plain and small: only what's listed in "format" is shown.
+# Plain symbols on purpose: the urxvt font has no Nerd Font icons.
+add_newline = false
+format = "$hostname$directory$git_branch$git_status$cmd_duration$character"
+
+[hostname]
+ssh_only = false
+format = "[\\[$hostname\\]]($style) "
+style = "red"
+
+[directory]
+truncation_length = 4
+truncate_to_repo = false
+truncation_symbol = ".../"
+style = "bold blue"
+read_only = " (ro)"
+
+[git_branch]
+format = "[\\($branch\\)]($style) "
+symbol = ""
+style = "purple"
+
+# ! changed, + staged, ? untracked, x deleted, $ stashed, = conflict, ^ ahead, v behind
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "yellow"
+stashed = "\\$"
+deleted = "x"
+renamed = "r"
+ahead = "^${count}"
+behind = "v${count}"
+diverged = "^${ahead_count}v${behind_count}"
+
+[cmd_duration]
+min_time = 5000
+format = "[$duration]($style) "
+style = "cyan"
+
+# red after a failed command; < instead of > in vi normal mode
+[character]
+success_symbol = "[>](bold green)"
+error_symbol = "[>](bold red)"
+vimcmd_symbol = "[<](bold yellow)"
+vimcmd_replace_one_symbol = "[<](bold purple)"
+vimcmd_replace_symbol = "[<](bold purple)"
+vimcmd_visual_symbol = "[<](bold cyan)"
