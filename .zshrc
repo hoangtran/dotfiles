@@ -6,24 +6,29 @@ typeset -U path                               # no duplicates in PATH
 path+=(~/bin(N-/) ~/.local/bin(N-/) ~/.cargo/bin(N-/))
 export EDITOR=vim PAGER=less BROWSER=firefox
 export LESS=-R
+# colours in man pages: bold blue, underline purple, search matches grey
+export MANROFFOPT=-c                         # else newer groff sends its own codes and less ignores these
 export LESS_TERMCAP_mb=$'\e[01;31m' LESS_TERMCAP_md=$'\e[01;38;5;74m' LESS_TERMCAP_me=$'\e[0m'
 export LESS_TERMCAP_so=$'\e[38;5;246m' LESS_TERMCAP_se=$'\e[0m'
 export LESS_TERMCAP_us=$'\e[04;38;5;146m' LESS_TERMCAP_ue=$'\e[0m'
 
 # Habits from bash
-setopt NO_CLOBBER APPEND_CREATE               # > won't overwrite a file, >| does; >> may create one
-setopt IGNORE_EOF                             # Ctrl+D doesn't close the shell
-setopt AUTO_CD                                # a folder's name alone goes there
-setopt INTERACTIVE_COMMENTS                   # allow # comments in pasted commands
-setopt NO_FLOW_CONTROL                        # Ctrl+S doesn't freeze the terminal
+setopt noclobber appendcreate                 # > won't overwrite a file, >| does; >> may create one
+setopt ignoreeof                              # Ctrl+D doesn't close the shell
+setopt autocd                                 # a folder's name alone goes there
+setopt interactivecomments                    # allow # comments in pasted commands
+setopt noflowcontrol                          # Ctrl+S doesn't freeze the terminal
 [[ -t 0 ]] && stty -ixon
+setopt nonomatch                              # a wildcard without matches is passed on as typed
+setopt magicequalsubst                        # ~ works after =, as in --prefix=~/out
+setopt numericglobsort                        # log2 before log10 in wildcards
 
 # History, in its own file so bash's is left alone
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
-setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE INC_APPEND_HISTORY
-setopt EXTENDED_HISTORY                       # with times: "history -i" shows them
+setopt histignoredups histignorespace incappendhistory
+setopt extendedhistory                        # with times: "history -i" shows them
 # not worth keeping: Up still finds them until the next command, but they aren't saved
 zshaddhistory() { [[ ${1%%$'\n'} != (pwd|exit|clear|(fg|bg|history)*) ]] || return 2 }
 
