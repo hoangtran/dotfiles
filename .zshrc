@@ -1,66 +1,196 @@
-# .zshrc: started from scratch, features added one at a time.
-# bash still works, with its own .bashrc: type "bash" for it; "chsh -s /bin/bash" goes back for good.
+# ~/.zshrc
+#
+# To go back to bash: type "bash", or "chsh -s /bin/bash" for good.
+# The order of the sections matters where a comment says so.
 
-# Environment, also when zsh isn't started from bash
-typeset -U path                               # no duplicates in PATH
+
+##############################################################################
+# ENVIRONMENT
+##############################################################################
+
+# no duplicates in PATH
+typeset -U path
 path+=(~/bin(N-/) ~/.local/bin(N-/) ~/.cargo/bin(N-/))
-export EDITOR=vim PAGER=less BROWSER=firefox
+
+export EDITOR=vim
+export PAGER=less
+export BROWSER=firefox
 export LESS=-R
-# colours in man pages: bold blue, underline purple, search matches grey
-export MANROFFOPT=-c                         # else newer groff sends its own codes and less ignores these
-export LESS_TERMCAP_mb=$'\e[01;31m' LESS_TERMCAP_md=$'\e[01;38;5;74m' LESS_TERMCAP_me=$'\e[0m'
-export LESS_TERMCAP_so=$'\e[38;5;246m' LESS_TERMCAP_se=$'\e[0m'
-export LESS_TERMCAP_us=$'\e[04;38;5;146m' LESS_TERMCAP_ue=$'\e[0m'
 
-# Habits from bash
-setopt noclobber appendcreate                 # > won't overwrite a file, >| does; >> may create one
-setopt ignoreeof                              # Ctrl+D doesn't close the shell
-setopt autocd                                 # a folder's name alone goes there
-setopt interactivecomments                    # allow # comments in pasted commands
-setopt noflowcontrol                          # Ctrl+S doesn't freeze the terminal
+# Colours in man pages: bold blue, underline purple, search matches grey.
+# Without MANROFFOPT, newer groff sends its own codes and less ignores these.
+export MANROFFOPT=-c
+export LESS_TERMCAP_mb=$'\e[01;31m'
+export LESS_TERMCAP_md=$'\e[01;38;5;74m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[38;5;246m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[04;38;5;146m'
+export LESS_TERMCAP_ue=$'\e[0m'
+
+
+##############################################################################
+# OPTIONS
+##############################################################################
+
+setopt autocd                 # a folder's name alone goes there
+setopt ignoreeof              # Ctrl+D doesn't close the shell
+setopt interactivecomments    # allow # comments in pasted commands
+
+setopt noclobber              # > won't overwrite a file, >| does
+setopt appendcreate           # >> may create a file
+
+setopt nonomatch              # a wildcard without matches is passed on as typed
+setopt numericglobsort        # log2 before log10 in wildcards
+setopt magicequalsubst        # ~ works after =, as in --prefix=~/out
+
+# Ctrl+S doesn't freeze the terminal
+setopt noflowcontrol
 [[ -t 0 ]] && stty -ixon
-setopt nonomatch                              # a wildcard without matches is passed on as typed
-setopt magicequalsubst                        # ~ works after =, as in --prefix=~/out
-setopt numericglobsort                        # log2 before log10 in wildcards
 
-# History, in its own file so bash's is left alone
+
+##############################################################################
+# HISTORY
+##############################################################################
+
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
-setopt histignoredups histignorespace incappendhistory
-setopt extendedhistory                        # with times: "history -i" shows them
-# not worth keeping: Up still finds them until the next command, but they aren't saved
-zshaddhistory() { [[ ${1%%$'\n'} != (pwd|exit|clear|(fg|bg|history)*) ]] || return 2 }
 
-# Vi mode, whatever EDITOR says; Esc takes effect after 0.1 s instead of 0.4 s
-bindkey -v
-KEYTIMEOUT=10
+setopt incappendhistory       # save each command right away
+setopt extendedhistory        # with times: "history -i" shows them
+setopt histignoredups         # not the same command twice in a row
+setopt histignorespace        # not commands that start with a space
 
-# Plugins: zinit (like vim-plug). It installs itself, then the plugins, on the first start.
-# Update: "zinit self-update" and "zinit update --all"; "zinit list" shows what's loaded.
+# Don't save these either
+zshaddhistory() {
+  [[ ${1%%$'\n'} != (pwd|exit|clear|(fg|bg|history)*) ]] || return 2
+}
+
+
+##############################################################################
+# PLUGIN MANAGER: zinit (like vim-plug)
+##############################################################################
+
+# Installs itself and the plugins on the first start.
+#   zinit update --all     update the plugins
+#   zinit self-update      update zinit
+#   zinit list             show what's loaded
+
 ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
+
 if [[ ! -r $ZINIT_HOME/zinit.zsh ]]; then
   command mkdir -p "${ZINIT_HOME:h}"
   command git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
 fi
-if [[ -r $ZINIT_HOME/zinit.zsh ]]; then
-  source "$ZINIT_HOME/zinit.zsh"
-  zinit light zsh-users/zsh-completions       # more completions; must be before compinit
-fi
 
-# Tab completion
-autoload -Uz compinit && compinit
-(( $+functions[zinit] )) && zinit cdreplay -q
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'   # upper or lower case both match
+[[ -r $ZINIT_HOME/zinit.zsh ]] && source "$ZINIT_HOME/zinit.zsh"
 
-# Prompt: Starship (~/.config/starship.toml). Without it: (zsh) directory, then a red % after a failure
+
+##############################################################################
+# PROMPT: Starship (~/.config/starship.toml)
+##############################################################################
+
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"
 else
   PROMPT='%F{magenta}(zsh)%f %F{blue}%~%f %(?.%#.%F{red}%#%f) '
 fi
 
-# Claude Code: company account under ~/work, personal account elsewhere (same as .bashrc)
+
+##############################################################################
+# VI MODE
+##############################################################################
+
+# Vi keys whatever EDITOR says; Esc takes effect after 0.1 s
+bindkey -v
+KEYTIMEOUT=10
+
+# zsh-vi-mode: more of Vim (ci", cs"', visual mode, vv edits the line in vim),
+# and the cursor's shape shows the mode.
+# Must come before the fzf keys and KEY BINDINGS, or it undoes them;
+# "sourcing" makes it set its keys now, not at the first prompt.
+if (( $+functions[zinit] )); then
+  ZVM_INIT_MODE=sourcing
+  zinit light jeffreytse/zsh-vi-mode
+fi
+
+
+##############################################################################
+# COMPLETION
+##############################################################################
+
+# More completions; must come before compinit
+(( $+functions[zinit] )) && zinit light zsh-users/zsh-completions
+
+autoload -Uz compinit && compinit
+(( $+functions[zinit] )) && zinit cdreplay -q
+
+# Upper or lower case both match
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+
+# fzf-tab: choose completions in fzf; must come after compinit.
+# Ctrl+A marks several (Ctrl+Space is tmux's prefix).
+if (( $+functions[zinit] && $+commands[fzf] )); then
+  zinit light Aloxaf/fzf-tab
+  zstyle ':completion:*' menu no
+  zstyle ':fzf-tab:*' fzf-bindings 'ctrl-a:toggle'
+  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -F --color=always $realpath'
+fi
+
+
+##############################################################################
+# TOOLS
+##############################################################################
+
+# --- fzf: Ctrl+R history, Ctrl+T files, Alt+C cd ---
+
+[[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+
+# Ctrl+T lists with fd. Ignored files are shown too (~/work's .gitignore hides every
+# project repo), but not the build folders, which hold millions of files.
+# (-x: on Ubuntu fd and bat are links to fdfind and batcat, dead until those are installed)
+if [[ -x $commands[fd] ]]; then
+  FZF_CTRL_T_COMMAND='fd --hidden --no-ignore'
+  for _d in .git build tmp downloads sstate-cache build_dir staging_dir dl .venv node_modules; do
+    FZF_CTRL_T_COMMAND+=" --exclude $_d"
+  done
+  unset _d
+fi
+
+# ... and previews with bat
+if [[ -x $commands[bat] ]]; then
+  FZF_CTRL_T_OPTS="--preview 'if [ -d {} ]; then ls -F --color=always {}; else bat --style=numbers --color=always --line-range=:200 {}; fi'"
+fi
+
+
+# --- zoxide: "z part-of-name" jumps to a folder you've been in, "zi" chooses from a list ---
+
+# It takes over zinit's "zi" alias, so type "zinit" in full
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+
+
+# --- Xilinx Vivado 2025.2 ---
+
+# Skipped when a Vivado is already set up, e.g. inherited from bash
+if [[ -f /opt/tools/Xilinx/2025.2/Vivado/settings64.sh ]]; then
+  [[ -z $XILINX_VIVADO ]] && source /opt/tools/Xilinx/2025.2/Vivado/settings64.sh
+  alias xsdb=/opt/tools/Xilinx/2025.2/Vivado/bin/xsdb
+fi
+
+
+# --- OSS CAD Suite: "cad" turns it on, "deactivate" turns it off ---
+
+if [[ -f /opt/oss-cad-suite/environment ]]; then
+  cad() {
+    source /opt/oss-cad-suite/environment
+    PS1="%B%F{magenta}(cad)%f%b $_OLD_ENVIRONMENT_PS1"
+  }
+fi
+
+
+# --- Claude Code: company account under ~/work, personal account elsewhere ---
+
 if [[ -d $HOME/.claude-personal ]]; then
   claude() {
     case "$PWD/" in
@@ -70,91 +200,41 @@ if [[ -d $HOME/.claude-personal ]]; then
   }
 fi
 
-# --- add new features below, one at a time ---
 
-# zsh-vi-mode: more of Vim (ci", cs"', visual mode, vv edits the line in vim), cursor shape shows the mode.
-# "sourcing": set its keys up now, not at the first prompt, or it would undo the fzf keys below
-if (( $+functions[zinit] )); then
-  ZVM_INIT_MODE=sourcing
-  zinit light jeffreytse/zsh-vi-mode
-fi
+##############################################################################
+# KEY BINDINGS
+##############################################################################
 
-# fzf keys (apt package): Ctrl+R history, Ctrl+T files, Alt+C cd
-[[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
-
-# Ctrl+T: list with fd, preview with bat. Ignored files are shown too (~/work's .gitignore hides
-# every project repo), but not the build folders, which hold millions of files.
-# (-x: on Ubuntu fd and bat are links to fdfind and batcat, dead until those are installed)
-if [[ -x $commands[fd] ]]; then
-  FZF_CTRL_T_COMMAND='fd --hidden --no-ignore'
-  for _d in .git build tmp downloads sstate-cache build_dir staging_dir dl .venv node_modules; do
-    FZF_CTRL_T_COMMAND+=" --exclude $_d"
-  done
-  unset _d
-fi
-if [[ -x $commands[bat] ]]; then
-  FZF_CTRL_T_OPTS="--preview 'if [ -d {} ]; then ls -F --color=always {}; else bat --style=numbers --color=always --line-range=:200 {}; fi'"
-fi
-
-# Ctrl+D on an empty line: a hint, instead of asking to list every command; else list the matches
-ctrl-d-hint() { if [[ -z $BUFFER ]]; then zle -M "use 'exit' to leave the shell"; else zle list-choices; fi }
-zle -N ctrl-d-hint
-bindkey -M viins '^D' ctrl-d-hint
-bindkey -M vicmd '^D' ctrl-d-hint
-
-# Up/Down: only history lines that start with what's typed ("git" + Up); after zsh-vi-mode.
-# While typing only: after Esc they step through all of history
+# Up/Down: only history lines that start with what's typed ("git" + Up).
+# While typing only: after Esc they step through all of history.
 autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
 zle -N up-line-or-beginning-search
 zle -N down-line-or-beginning-search
-bindkey -M viins '^[[A' up-line-or-beginning-search   '^[OA' up-line-or-beginning-search
-bindkey -M viins '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
 
-# fzf-tab: choose Tab completions in fzf; after compinit, before the two plugins below
-if (( $+functions[zinit] && $+commands[fzf] )); then
-  zinit light Aloxaf/fzf-tab
-  zstyle ':completion:*' menu no              # let fzf-tab show the matches, not zsh's menu
-  zstyle ':fzf-tab:*' fzf-bindings 'ctrl-a:toggle'   # mark several; ctrl-space is tmux's prefix
-  zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -F --color=always $realpath'
-fi
+bindkey -M viins '^[[A' up-line-or-beginning-search
+bindkey -M viins '^[OA' up-line-or-beginning-search
+bindkey -M viins '^[[B' down-line-or-beginning-search
+bindkey -M viins '^[OB' down-line-or-beginning-search
 
-# zoxide: "z part-of-name" jumps to a folder you've been in, "zi" chooses from a list in fzf
-# (zinit also has a "zi" alias; zoxide takes it over, so type "zinit" in full)
-(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+# Ctrl+D: a hint on an empty line, else list the matches
+ctrl-d-hint() {
+  if [[ -z $BUFFER ]]; then
+    zle -M "use 'exit' to leave the shell"
+  else
+    zle list-choices
+  fi
+}
+zle -N ctrl-d-hint
 
-# Aliases from .bashrc: only the ones in use, add more when missed
-alias ls='ls -F --color=auto'
-alias ll='ls -l'
-alias la='ll -A'
-alias grep='grep --color=auto'
-alias df='df -h'
-alias cp='cp -i'
-alias mv='mv -i'
-alias rm='rm -i'
-alias sudo='sudo '                            # so aliases also work after sudo
-alias back='cd -'
-alias ..='cd ..'
-alias g='git'
-alias vi='vim'
-# Pulsar GUI running on dev-pc, its window shown here (X forwarding)
-alias pulsar-dev="ssh -Y -C dev-pc 'cd ~/work/pulsar_py && .venv/bin/python src/orion_functest_gui.py'"
+bindkey -M viins '^D' ctrl-d-hint
+bindkey -M vicmd '^D' ctrl-d-hint
 
-# Xilinx Vivado 2025.2, where it's installed: tools on PATH, xsdb from the same version.
-# Skipped when a Vivado is already set up, e.g. inherited from bash, so PATH doesn't grow
-if [[ -f /opt/tools/Xilinx/2025.2/Vivado/settings64.sh ]]; then
-  [[ -z $XILINX_VIVADO ]] && source /opt/tools/Xilinx/2025.2/Vivado/settings64.sh
-  alias xsdb=/opt/tools/Xilinx/2025.2/Vivado/bin/xsdb
-fi
 
-# OSS CAD Suite: "cad" turns it on (with a short prompt mark), "deactivate" turns it off
-if [[ -f /opt/oss-cad-suite/environment ]]; then
-  cad() {
-    source /opt/oss-cad-suite/environment
-    PS1="%B%F{magenta}(cad)%f%b $_OLD_ENVIRONMENT_PS1"
-  }
-fi
+##############################################################################
+# FUNCTIONS
+##############################################################################
 
-# unpack archives, each into its own new folder: "extract sdk.zip" makes sdk/ here.
+# extract sdk.zip: unpacks into a new folder sdk/ here; several archives at once work too.
 # A single compressed file (log.gz) is unpacked next to the original, which is kept.
 extract() {
   local f name dir rc=0
@@ -181,8 +261,46 @@ extract() {
   return $rc
 }
 
-# --- keep these two last, syntax highlighting at the very end ---
+
+##############################################################################
+# ALIASES
+##############################################################################
+
+# Listing
+alias ls='ls -F --color=auto'
+alias ll='ls -l'
+alias la='ll -A'
+
+# Ask before overwriting or deleting
+alias cp='cp -i'
+alias mv='mv -i'
+alias rm='rm -i'
+
+# Moving around
+alias ..='cd ..'
+alias back='cd -'
+
+# Short names and defaults
+alias g='git'
+alias vi='vim'
+alias df='df -h'
+alias grep='grep --color=auto'
+
+# The space makes aliases work after sudo too
+alias sudo='sudo '
+
+# Pulsar GUI running on dev-pc, its window shown here (X forwarding)
+alias pulsar-dev="ssh -Y -C dev-pc 'cd ~/work/pulsar_py && .venv/bin/python src/orion_functest_gui.py'"
+
+
+##############################################################################
+# LAST PLUGINS: keep these at the very end, syntax highlighting last
+##############################################################################
+
 if (( $+functions[zinit] )); then
-  zinit light zsh-users/zsh-autosuggestions     # grey suggestion from history: right arrow accepts
-  zinit light zsh-users/zsh-syntax-highlighting # command name green if it exists, red if not
+  # Grey suggestion from history: right arrow accepts
+  zinit light zsh-users/zsh-autosuggestions
+
+  # Command name green if it exists, red if not
+  zinit light zsh-users/zsh-syntax-highlighting
 fi
