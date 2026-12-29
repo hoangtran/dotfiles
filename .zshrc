@@ -83,6 +83,48 @@ alias vi='vim'
 # Pulsar GUI running on dev-pc, its window shown here (X forwarding)
 alias pulsar-dev="ssh -Y -C dev-pc 'cd ~/work/pulsar_py && .venv/bin/python src/orion_functest_gui.py'"
 
+# Xilinx Vivado 2025.2, where it's installed: tools on PATH, xsdb from the same version.
+# Skipped when a Vivado is already set up, e.g. inherited from bash, so PATH doesn't grow
+if [[ -f /opt/tools/Xilinx/2025.2/Vivado/settings64.sh ]]; then
+  [[ -z $XILINX_VIVADO ]] && source /opt/tools/Xilinx/2025.2/Vivado/settings64.sh
+  alias xsdb=/opt/tools/Xilinx/2025.2/Vivado/bin/xsdb
+fi
+
+# OSS CAD Suite: "cad" turns it on (with a short prompt mark), "deactivate" turns it off
+if [[ -f /opt/oss-cad-suite/environment ]]; then
+  cad() {
+    source /opt/oss-cad-suite/environment
+    PS1="%B%F{magenta}(cad)%f%b $_OLD_ENVIRONMENT_PS1"
+  }
+fi
+
+# unpack archives, each into its own new folder: "extract sdk.zip" makes sdk/ here.
+# A single compressed file (log.gz) is unpacked next to the original, which is kept.
+extract() {
+  local f name dir rc=0
+  for f in "$@"; do
+    [ -f "$f" ] && [ -r "$f" ] || { echo "extract: $f: not a readable file" >&2; rc=1; continue; }
+    name=${f##*/}
+    case $name in
+      *.tar.*) ;;
+      *.gz|*.Z) gzip -dkv -- "$f" || rc=1; continue ;;
+      *.xz)     xz -dkv -- "$f" || rc=1; continue ;;
+      *.bz2)    bzip2 -dkv -- "$f" || rc=1; continue ;;
+      *.zst)    zstd -dk -- "$f" || rc=1; continue ;;
+    esac
+    dir=${name%.*}; dir=${dir%.tar}
+    [ -n "$dir" ] && [ "$dir" != "$name" ] || dir=$name.extracted
+    command mkdir -- "$dir" || { rc=1; continue; }
+    if bsdtar -xf "$f" -C "./$dir"; then
+      echo "$f -> $dir/"
+    else
+      echo "extract: $f: failed" >&2; rc=1
+      command rmdir -- "$dir" 2>/dev/null   # only if nothing came out
+    fi
+  done
+  return $rc
+}
+
 # --- keep these two last, syntax highlighting at the very end ---
 if (( $+functions[zinit] )); then
   zinit light zsh-users/zsh-autosuggestions     # grey suggestion from history: right arrow accepts
