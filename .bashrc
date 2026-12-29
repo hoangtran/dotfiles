@@ -125,8 +125,6 @@ _add_to_path "$HOME/.cargo/bin"
 
 # modified commands
 
-#eval "$(thefuck --alias)"
-
 alias diff='colordiff'              # requires colordiff package
 alias grep='grep --color=auto'
 alias more='less'
@@ -186,24 +184,6 @@ alias rm='rm -i'
 
 alias g='git'
 
-# gerrit commands
-alias gerrit='ssh gitgerrit-01 gerrit'
-
-# equery
-alias eqf='equery f'
-alias equ='equery u'
-alias eqh='equery h'
-alias eqa='equery a'
-alias eqb='equery b'
-alias eql='equery l'
-alias eqd='equery d'
-alias eqg='equery g'
-alias eqc='equery c'
-alias eqk='equery k'
-alias eqm='equery m'
-alias eqy='equery y'
-alias eqs='equery s'
-alias eqw='equery w'
 
 ### Bash functions {{{
 
