@@ -1,0 +1,29 @@
+#!/bin/sh
+git_toplevel=`git rev-parse --show-toplevel`
+test $? -ne 0 && exit 2
+upstream_branch=`git rev-parse --abbrev-ref 'HEAD@{u}'`
+test $? -ne 0 && exit 2
+test -z "$upstream_branch" && {
+	echo "$0: could not determine upstream branch" >&2
+	exit 2
+}
+git fetch || {
+	echo "$0: could not fetch" >&2
+	exit 2
+}
+stash_res=`git stash save -u "updateing branch $upstream_branch"`
+if test $? -ne 0; then
+	echo "$0: could not stash files" >&2
+	exit 2
+fi
+# cd to a safe place, rebase could delete current dir
+cd "$git_toplevel" || {
+	echo "$0: could not change dir to git top ($git_toplevel)" >&2
+	exit 2
+}
+git rebase "$upstream_branch"
+R=$?
+if echo "$stash_res" | grep -i saved >/dev/null; then
+	git stash pop || R=$?
+fi
+exit $R

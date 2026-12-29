@@ -1,0 +1,108 @@
+#!/bin/sh
+
+set -eu
+
+cmd=${0##*/}
+branch=HEAD
+dry_run=false
+
+usage()
+{
+	cat >&2 <<EOF
+Usage: $cmd [--dry-run] [local-branch]
+
+Push a local branch to its configured upstream branch for Gerrit review.
+The current branch is used when local-branch is omitted.
+
+Options:
+  -n, --dry-run  Show what Git would push without sending any objects
+  -h, --help     Show this help
+EOF
+}
+
+die()
+{
+	echo "$cmd: $*" >&2
+	exit 2
+}
+
+case "$cmd" in
+	git-gerrit) review_namespace=refs/for ;;
+	git-draft) review_namespace=refs/drafts ;;
+	*) die "unknown invocation name" ;;
+esac
+
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		-n|--dry-run)
+			dry_run=true
+			;;
+		-h|--help)
+			usage
+			exit 0
+			;;
+		--)
+			shift
+			break
+			;;
+		-*)
+			usage
+			die "unknown option: $1"
+			;;
+		*)
+			[ "$branch" = HEAD ] || {
+				usage
+				die "only one local branch may be specified"
+			}
+			branch=$1
+			;;
+	esac
+	shift
+done
+
+if [ "$#" -gt 0 ]; then
+	[ "$branch" = HEAD ] || {
+		usage
+		die "only one local branch may be specified"
+	}
+	branch=$1
+	shift
+fi
+[ "$#" -eq 0 ] || {
+	usage
+	die "only one local branch may be specified"
+}
+
+git rev-parse --git-dir >/dev/null 2>&1 || die "not inside a Git repository"
+git rev-parse --verify --quiet "$branch^{commit}" >/dev/null || \
+	die "unknown local branch or commit: $branch"
+
+local_branch=$(git rev-parse --abbrev-ref "$branch")
+[ "$local_branch" != HEAD ] || \
+	die "$branch does not name a local branch with upstream configuration"
+
+remote=$(git config --get "branch.$local_branch.remote" || true)
+merge_ref=$(git config --get "branch.$local_branch.merge" || true)
+[ -n "$remote" ] && [ -n "$merge_ref" ] || \
+	die "no upstream configured for $local_branch; run: git branch -u <remote>/<branch> $local_branch"
+
+case "$merge_ref" in
+	refs/heads/*) upstream_branch=${merge_ref#refs/heads/} ;;
+	*) die "unsupported upstream ref: $merge_ref" ;;
+esac
+
+git remote get-url --push "$remote" >/dev/null 2>&1 || \
+	die "configured upstream remote does not exist: $remote"
+
+destination="$review_namespace/$upstream_branch"
+commit_count=$(git rev-list --count "$remote/$upstream_branch..$branch" 2>/dev/null || echo unknown)
+
+printf 'Local branch: %s\n' "$local_branch"
+printf 'Destination:  %s:%s\n' "$remote" "$destination"
+printf 'Commits:      %s\n' "$commit_count"
+
+if [ "$dry_run" = true ]; then
+	git push --dry-run "$remote" "$branch:$destination"
+else
+	git push "$remote" "$branch:$destination"
+fi
