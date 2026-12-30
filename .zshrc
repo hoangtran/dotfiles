@@ -196,6 +196,18 @@ if [[ -x $commands[bat] ]]; then
   FZF_CTRL_T_OPTS="--preview 'if [ -d {} ]; then ls -F --color=always {}; else bat --style=numbers --color=always --line-range=:200 {}; fi'"
 fi
 
+# "vim docs/**" + Tab: search everything under docs/ ("cd **" and "z **": folders only).
+# Also "ssh **" hosts, "kill **" processes, "export **" variables. Tab without ** is still
+# fzf-tab, so this must come after it. Lists with fd, the same files as Ctrl+T.
+if [[ -r /usr/share/doc/fzf/examples/completion.zsh ]]; then
+  FZF_COMPLETION_DIR_COMMANDS='cd pushd rmdir z'
+  if [[ -x $commands[fd] ]]; then
+    _fzf_compgen_path() { ${=FZF_CTRL_T_COMMAND} . "$1" | sed 's@^\./@@' }
+    _fzf_compgen_dir()  { ${=FZF_CTRL_T_COMMAND} --type d . "$1" | sed 's@^\./@@' }
+  fi
+  source /usr/share/doc/fzf/examples/completion.zsh
+fi
+
 
 # --- zoxide: "z part-of-name" jumps to a folder you've been in, "zi" chooses from a list ---
 
