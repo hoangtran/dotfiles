@@ -339,6 +339,10 @@ set tags=./tags,./../tags,./*/tags,./.git/tags;
 
 "Generate and update tags in the background as files are saved.
 let g:gutentags_ctags_tagfile = '.git/tags'
+" Only the repo's own files, new ones too, but nothing git ignores (build output)
+let g:gutentags_file_list_command = {
+    \ 'markers': {'.git': 'git ls-files --cached --others --exclude-standard'},
+    \ }
 
 function! InsertMagicHyphen(hyphen)
     let vpos = virtcol(".") - 2
