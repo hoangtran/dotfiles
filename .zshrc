@@ -178,7 +178,11 @@ fi
 
 # --- fzf: Ctrl+R history, Ctrl+T files, Alt+C cd ---
 
-[[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+# Its scripts are in a different folder on Ubuntu and Arch
+for _fzf_dir in /usr/share/doc/fzf/examples /usr/share/fzf; do
+  [[ -r $_fzf_dir/key-bindings.zsh ]] && break
+done
+[[ -r $_fzf_dir/key-bindings.zsh ]] && source $_fzf_dir/key-bindings.zsh
 
 # Ctrl+T lists with fd. Ignored files are shown too (~/work's .gitignore hides every
 # project repo), but not the build folders, which hold millions of files.
@@ -199,14 +203,15 @@ fi
 # "vim docs/**" + Tab: search everything under docs/ ("cd **" and "z **": folders only).
 # Also "ssh **" hosts, "kill **" processes, "export **" variables. Tab without ** is still
 # fzf-tab, so this must come after it. Lists with fd, the same files as Ctrl+T.
-if [[ -r /usr/share/doc/fzf/examples/completion.zsh ]]; then
+if [[ -r $_fzf_dir/completion.zsh ]]; then
   FZF_COMPLETION_DIR_COMMANDS='cd pushd rmdir z'
   if [[ -x $commands[fd] ]]; then
     _fzf_compgen_path() { ${=FZF_CTRL_T_COMMAND} . "$1" | sed 's@^\./@@' }
     _fzf_compgen_dir()  { ${=FZF_CTRL_T_COMMAND} --type d . "$1" | sed 's@^\./@@' }
   fi
-  source /usr/share/doc/fzf/examples/completion.zsh
+  source $_fzf_dir/completion.zsh
 fi
+unset _fzf_dir
 
 
 # --- zoxide: "z part-of-name" jumps to a folder you've been in, "zi" chooses from a list ---
