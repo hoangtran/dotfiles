@@ -532,6 +532,10 @@ let g:vimtex_quickfix_mode=0
 set conceallevel=1
 let g:tex_conceal='abdmg'
 
+"Markdown: fold by heading, colour code blocks (the rest is in .vim/after/ftplugin/markdown.vim)
+let g:markdown_folding=1
+let g:markdown_fenced_languages=['sh', 'bash=sh', 'shell=sh', 'c', 'cpp', 'python', 'json', 'yaml', 'tcl', 'dts', 'diff', 'make']
+
 "vim-lsp with clangd (C/C++)
 "clangd needs compile_commands.json at the project root:
 "  kernel: make compile_commands.json  (or scripts/clang-tools/gen_compile_commands.py)
