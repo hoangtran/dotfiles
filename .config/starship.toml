@@ -1,5 +1,5 @@
 # Starship prompt, plain and small: only what's listed in "format" is shown.
-# Plain symbols on purpose: the urxvt font has no Nerd Font icons.
+# Plain symbols by choice; urxvt can show Nerd Font icons too (see .Xresources).
 add_newline = false
 format = "$hostname$directory$git_branch$git_status$cmd_duration$character"
 
