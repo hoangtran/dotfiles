@@ -311,6 +311,18 @@ extract() {
   return $rc
 }
 
+# y: yazi, the file manager; quitting with q leaves you in the folder you were looking at,
+# with Q in the one you started from.
+y() {
+  local tmp dir
+  tmp=$(mktemp -t yazi-cwd.XXXXXX) || return
+  command yazi "$@" --cwd-file="$tmp"
+  dir=$(<"$tmp")
+  command rm -f -- "$tmp"
+  [[ -n $dir && $dir != "$PWD" && -d $dir ]] && builtin cd -- "$dir"
+  return 0
+}
+
 
 ##############################################################################
 # ALIASES

@@ -19,13 +19,15 @@ Xft.lcdfilter: lcddefault
 ! After Cascadia, fonts for the symbols it lacks (the Claude Code status line: ⏵⏸⏺⭘ in
 ! Noto Sans Symbols2, ✻✢✗ in DejaVu Sans Mono, ⎿ in Noto Sans Symbols); urxvt itself
 ! does not find them and draws boxes.
+! Last, a Nerd Font for file icons (yazi): CaskaydiaCove Nerd Font Mono, in ~/.local/share/fonts.
+! Not the "Symbols Nerd Font": urxvt cannot use a font without letters.
 ! Point size: 11 unless the merge passes another, e.g. xrdb -merge -DURXVT_SIZE=10 (dev-pc, .xsessionrc).
 #ifndef URXVT_SIZE
 #define URXVT_SIZE 11
 #endif
-URxvt*font: xft:Cascadia Code PL:size=URXVT_SIZE:antialias=true,xft:DejaVu Sans Mono:size=URXVT_SIZE,xft:Noto Sans Symbols2:size=URXVT_SIZE,xft:Noto Sans Symbols:size=URXVT_SIZE
-URxvt*boldFont: xft:Cascadia Code PL:size=URXVT_SIZE:bold:antialias=true,xft:DejaVu Sans Mono:size=URXVT_SIZE:bold,xft:Noto Sans Symbols2:size=URXVT_SIZE,xft:Noto Sans Symbols:size=URXVT_SIZE
-URxvt.italicFont: xft:Cascadia Code PL:italic:size=URXVT_SIZE:antialias=true,xft:DejaVu Sans Mono:size=URXVT_SIZE:oblique,xft:Noto Sans Symbols2:size=URXVT_SIZE,xft:Noto Sans Symbols:size=URXVT_SIZE
+URxvt*font: xft:Cascadia Code PL:size=URXVT_SIZE:antialias=true,xft:DejaVu Sans Mono:size=URXVT_SIZE,xft:Noto Sans Symbols2:size=URXVT_SIZE,xft:Noto Sans Symbols:size=URXVT_SIZE,xft:CaskaydiaCove Nerd Font Mono:size=URXVT_SIZE
+URxvt*boldFont: xft:Cascadia Code PL:size=URXVT_SIZE:bold:antialias=true,xft:DejaVu Sans Mono:size=URXVT_SIZE:bold,xft:Noto Sans Symbols2:size=URXVT_SIZE,xft:Noto Sans Symbols:size=URXVT_SIZE,xft:CaskaydiaCove Nerd Font Mono:size=URXVT_SIZE:bold
+URxvt.italicFont: xft:Cascadia Code PL:italic:size=URXVT_SIZE:antialias=true,xft:DejaVu Sans Mono:size=URXVT_SIZE:oblique,xft:Noto Sans Symbols2:size=URXVT_SIZE,xft:Noto Sans Symbols:size=URXVT_SIZE,xft:CaskaydiaCove Nerd Font Mono:size=URXVT_SIZE:italic
 
 URxvt*scrollBar:  false
 URxvt*jumpScroll: true
