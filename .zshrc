@@ -11,10 +11,12 @@
 # no duplicates in PATH
 typeset -U path
 path+=(~/bin(N-/) ~/.local/bin(N-/) ~/.cargo/bin(N-/))
+# macOS: own programs before Homebrew's
+[[ $OSTYPE == darwin* ]] && path=(~/bin(N-/) ~/.local/bin(N-/) /usr/local/bin(N-/) $path)
 
 export EDITOR=vim
 export PAGER=less
-export BROWSER=firefox
+(( $+commands[firefox] )) && export BROWSER=firefox
 export LESS=-R
 
 # Colours in man pages: bold blue, underline purple, search matches grey.
@@ -152,6 +154,9 @@ fi
 # More completions; must come before compinit
 (( $+functions[zinit] )) && zinit light zsh-users/zsh-completions
 
+# Docker Desktop's (macOS)
+[[ -d ~/.docker/completions ]] && fpath=(~/.docker/completions $fpath)
+
 autoload -Uz compinit && compinit
 (( $+functions[zinit] )) && zinit cdreplay -q
 
@@ -178,8 +183,8 @@ fi
 
 # --- fzf: Ctrl+R history, Ctrl+T files, Alt+C cd ---
 
-# Its scripts are in a different folder on Ubuntu and Arch
-for _fzf_dir in /usr/share/doc/fzf/examples /usr/share/fzf; do
+# Its scripts are in a different folder on Ubuntu, Arch and macOS (Homebrew)
+for _fzf_dir in /usr/share/doc/fzf/examples /usr/share/fzf /opt/homebrew/opt/fzf/shell; do
   [[ -r $_fzf_dir/key-bindings.zsh ]] && break
 done
 [[ -r $_fzf_dir/key-bindings.zsh ]] && source $_fzf_dir/key-bindings.zsh

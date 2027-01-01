@@ -7,6 +7,9 @@
 # provider).  Without an X display it just swallows the input.
 #
 
+# macOS has one clipboard. Without a UTF-8 locale pbcopy garbles accents.
+[ "$(uname)" = Darwin ] && LC_ALL=en_US.UTF-8 exec pbcopy
+
 # A tmux session takes DISPLAY from the client that attached last, and an
 # ssh client without X forwarding clears it. Fall back to the local X server.
 if [ -z "$DISPLAY" ] && [ -S /tmp/.X11-unix/X0 ]; then

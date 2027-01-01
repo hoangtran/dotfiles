@@ -28,6 +28,14 @@ if [ "${code:-0}" -eq 0 ]; then what=Done urgency=normal
 else what="Failed (exit code $code)" urgency=critical
 fi
 
+if [ "$(uname)" = Darwin ]; then
+	where=$(tmux display-message -p -t "$pane" '#{session_name}:#{window_index} #{window_name}')
+	osascript -e 'on run argv' \
+		-e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+		-e 'end run' -- "$what: ${cmd:-command}" "$took, in $where" >/dev/null 2>&1
+	exit 0
+fi
+
 # The body is markup, so names in it need escaping
 where=$(tmux display-message -p -t "$pane" '#{session_name}:#{window_index} #{window_name}' |
 	sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')

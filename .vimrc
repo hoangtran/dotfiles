@@ -395,28 +395,34 @@ function! s:Shell(...)
 endfunction
 command! Shell call s:Shell()
 
+"macOS has one clipboard, no PRIMARY selection
+let s:copy_primary    = has('mac') ? 'pbcopy'  : 'xsel -pi'
+let s:copy_clipboard  = has('mac') ? 'pbcopy'  : 'xsel -bi'
+let s:paste_primary   = has('mac') ? 'pbpaste' : 'xsel -po'
+let s:paste_clipboard = has('mac') ? 'pbpaste' : 'xsel -bo'
+
 function! Yank(...)
     if a:0
-        let response = system("xsel -pi", a:1)
+        let response = system(s:copy_primary, a:1)
     else
-        let response = system("xsel -pi", @")
+        let response = system(s:copy_primary, @")
     endif
 endfunction
 
 function! YankClip(...)
     if a:0
-        let response = system("xsel -bi", a:1)
+        let response = system(s:copy_clipboard, a:1)
     else
-        let response = system("xsel -bi", @")
+        let response = system(s:copy_clipboard, @")
     endif
 endfunction
 
 function! Paste(paste_before, use_primary)
     let at_q = @q
     if a:use_primary
-        let @q = system("xsel -po")
+        let @q = system(s:paste_primary)
     else
-        let @q = system("xsel -bo")
+        let @q = system(s:paste_clipboard)
     endif
     if a:paste_before
         normal! "qP
@@ -490,6 +496,19 @@ function! s:GitChangedRanges(file) abort
     endif
     let tmp = tempname()
     call writefile(orig, tmp)
+    "macOS's diff lacks the GNU options below: read the "@@ -1,2 +3,4 @@" lines
+    if has('mac')
+        let ranges = []
+        for line in systemlist('diff -U0 ' . shellescape(tmp) . ' -', getline(1, '$') + [''])
+            let m = matchlist(line, '^@@ -\S\+ +\(\d\+\),\?\(\d*\) @@')
+            let n = empty(m) ? 0 : m[2] ==# '' ? 1 : str2nr(m[2])
+            if n > 0
+                call add(ranges, [str2nr(m[1]), m[1] + n - 1])
+            endif
+        endfor
+        call delete(tmp)
+        return ranges
+    endif
     "each changed/added hunk prints "first-last;" in new-file line numbers
     let out = system('diff --old-group-format= --unchanged-group-format= ' .
                 \ '--new-group-format="%dF-%dL;" --changed-group-format="%dF-%dL;" ' .
@@ -527,7 +546,7 @@ augroup vimrc_clang_format
 augroup END
 
 let g:tex_flavor='latex'
-let g:vimtex_view_method='zathura'
+let g:vimtex_view_method=has('mac') ? 'general' : 'zathura'
 let g:vimtex_quickfix_mode=0
 set conceallevel=1
 let g:tex_conceal='abdmg'
