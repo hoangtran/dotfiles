@@ -120,3 +120,98 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- Show the full message for the line the cursor is on
 vim.diagnostic.config({ virtual_text = false, virtual_lines = { current_line = true } })
+
+
+-- ---------------------------------------------- Format on save (C, C++) ---
+-- As in .vimrc:
+--   file tracked in git: only the lines changed since the last commit or
+--   "git add", so saving never reformats code you didn't touch
+--   new file, or not in git: the whole file
+-- Only where the project has a .clang-format.
+-- ,C turns it off and on; ,cf formats by hand (file or selection)
+
+local format_on_save = true
+local told_missing = false
+
+-- Line ranges that differ from git's copy, or nil if git doesn't track the file
+local function changed_ranges(file, text)
+	local git = vim.system({
+		"git", "-C", vim.fs.dirname(file), "show", ":./" .. vim.fs.basename(file),
+	}):wait()
+	if git.code ~= 0 then
+		return nil
+	end
+
+	local ranges = {}
+	for _, hunk in ipairs(vim.text.diff(git.stdout, text, { result_type = "indices" })) do
+		local first, count = hunk[3], hunk[4]
+		if count > 0 then
+			table.insert(ranges, { first, first + count - 1 })
+		end
+	end
+	return ranges
+end
+
+-- Format the given line ranges, or the whole file when ranges is nil
+local function clang_format(buf, ranges)
+	if vim.fn.executable("clang-format") == 0 then
+		if not told_missing then
+			vim.notify("clang-format is not installed: saved without formatting", vim.log.levels.WARN)
+			told_missing = true
+		end
+		return
+	end
+
+	local file = vim.api.nvim_buf_get_name(buf)
+	local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n"
+	local cmd = {
+		"clang-format", "--style=file", "--fallback-style=none", "--assume-filename=" .. file,
+	}
+	for _, r in ipairs(ranges or {}) do
+		table.insert(cmd, ("--lines=%d:%d"):format(r[1], r[2]))
+	end
+
+	local out = vim.system(cmd, { stdin = text, cwd = vim.fs.dirname(file) }):wait()
+	if out.code ~= 0 then
+		vim.notify("clang-format: " .. vim.trim(out.stderr), vim.log.levels.ERROR)
+		return
+	end
+
+	-- Replace only the lines that changed, last first, so the cursor and marks stay put
+	local new = vim.split(out.stdout, "\n")
+	local hunks = vim.text.diff(text, out.stdout, { result_type = "indices" })
+	for i = #hunks, 1, -1 do
+		local old_first, old_count, new_first, new_count = unpack(hunks[i])
+		local start = old_count == 0 and old_first or old_first - 1
+		local lines = new_count == 0 and {} or vim.list_slice(new, new_first, new_first + new_count - 1)
+		vim.api.nvim_buf_set_lines(buf, start, start + old_count, false, lines)
+	end
+end
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+	callback = function(ev)
+		if not format_on_save or not vim.tbl_contains({ "c", "cpp" }, vim.bo[ev.buf].filetype) then
+			return
+		end
+		local file = vim.api.nvim_buf_get_name(ev.buf)
+		local text = table.concat(vim.api.nvim_buf_get_lines(ev.buf, 0, -1, false), "\n") .. "\n"
+		local ranges = changed_ranges(file, text)
+		if ranges == nil or #ranges > 0 then
+			clang_format(ev.buf, ranges)
+		end
+	end,
+})
+
+map("n", "<leader>C", function()
+	format_on_save = not format_on_save
+	vim.notify("clang-format on save: " .. (format_on_save and "on" or "off"))
+end, { desc = "Format on save on/off" })
+
+map("n", "<leader>cf", function()
+	clang_format(0, nil)
+end, { desc = "Format the file" })
+
+map("x", "<leader>cf", function()
+	local a, b = vim.fn.line("v"), vim.fn.line(".")
+	clang_format(0, { { math.min(a, b), math.max(a, b) } })
+end, { desc = "Format the selection" })
